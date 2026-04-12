@@ -14,7 +14,135 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      livestock: {
+        Row: {
+          created_at: string
+          health_score: number | null
+          id: string
+          notes: string | null
+          photo_url: string | null
+          species: string | null
+          tag_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          health_score?: number | null
+          id?: string
+          notes?: string | null
+          photo_url?: string | null
+          species?: string | null
+          tag_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          health_score?: number | null
+          id?: string
+          notes?: string | null
+          photo_url?: string | null
+          species?: string | null
+          tag_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      oil_palm_trees: {
+        Row: {
+          created_at: string
+          id: string
+          last_scan_date: string | null
+          location: string | null
+          notes: string | null
+          status: string
+          tree_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_scan_date?: string | null
+          location?: string | null
+          notes?: string | null
+          status?: string
+          tree_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_scan_date?: string | null
+          location?: string | null
+          notes?: string | null
+          status?: string
+          tree_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      plots: {
+        Row: {
+          area_sqm: number
+          breadth_m: number
+          created_at: string
+          id: string
+          length_m: number
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          area_sqm?: number
+          breadth_m?: number
+          created_at?: string
+          id?: string
+          length_m?: number
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          area_sqm?: number
+          breadth_m?: number
+          created_at?: string
+          id?: string
+          length_m?: number
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      system_settings: {
+        Row: {
+          created_at: string
+          id: string
+          language: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          language?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          language?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
