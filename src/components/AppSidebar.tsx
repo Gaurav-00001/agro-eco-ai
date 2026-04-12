@@ -1,4 +1,4 @@
-import { LayoutDashboard, Wheat, Palmtree, Bug, TrendingUp, LogOut } from 'lucide-react';
+import { LayoutDashboard, Wheat, Palmtree, Bug, TrendingUp, Sprout, LogOut } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
 import { useI18n } from '@/lib/i18n';
@@ -30,6 +30,7 @@ export function AppSidebar() {
     { title: t('oilPalmAnalytics'), url: '/oil-palm', icon: Palmtree },
     { title: t('livestockTracking'), url: '/livestock', icon: Bug },
     { title: t('marketInsights'), url: '/market', icon: TrendingUp },
+    { title: t('cropAdvisory'), url: '/advisory', icon: Sprout },
   ];
 
   return (
