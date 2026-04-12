@@ -13,6 +13,7 @@ import WheatManagement from "./pages/WheatManagement";
 import LivestockTracking from "./pages/LivestockTracking";
 import OilPalmAnalytics from "./pages/OilPalmAnalytics";
 import MarketInsights from "./pages/MarketInsights";
+import CropAdvisory from "./pages/CropAdvisory";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -48,6 +49,7 @@ const App = () => (
                 <Route path="/livestock" element={<LivestockTracking />} />
                 <Route path="/oil-palm" element={<OilPalmAnalytics />} />
                 <Route path="/market" element={<MarketInsights />} />
+                <Route path="/advisory" element={<CropAdvisory />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

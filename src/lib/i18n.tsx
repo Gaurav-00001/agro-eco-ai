@@ -84,6 +84,15 @@ const translations = {
     aiHealthReport: 'AI Health Report',
     captureAndAnalyze: 'Capture & Analyze',
     
+    // Crop Advisory
+    cropAdvisory: 'Smart Crop Advisory',
+    cropAdvisoryDesc: 'Ask any farming question — get expert AI advice in simple language',
+    askAnything: 'Ask me anything about farming!',
+    cropAdvisoryHint: 'Tap a question below or type your own',
+    typeQuestion: 'Type your farming question...',
+    clearChat: 'Clear',
+    noResponse: 'No response received. Please try again.',
+
     sqm: 'm²',
   },
   hi: {
@@ -160,6 +169,15 @@ const translations = {
     aiHealthReport: 'AI स्वास्थ्य रिपोर्ट',
     captureAndAnalyze: 'फोटो लें और जांचें',
     
+    // Crop Advisory
+    cropAdvisory: 'स्मार्ट फसल सलाहकार',
+    cropAdvisoryDesc: 'खेती से जुड़ा कोई भी सवाल पूछें — आसान भाषा में AI सलाह पाएं',
+    askAnything: 'खेती के बारे में कुछ भी पूछें!',
+    cropAdvisoryHint: 'नीचे कोई सवाल चुनें या अपना खुद का लिखें',
+    typeQuestion: 'अपना खेती का सवाल लिखें...',
+    clearChat: 'मिटाएं',
+    noResponse: 'कोई जवाब नहीं मिला। कृपया फिर से कोशिश करें।',
+
     sqm: 'वर्ग मी',
   },
 } as const;
