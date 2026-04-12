@@ -75,6 +75,15 @@ const translations = {
     comingSoon: 'Coming Soon',
     marketDesc: 'Real-time market data and insights will appear here.',
     
+    // AI Analysis
+    analyzeWithAI: 'Analyze with AI',
+    analyzing: 'Analyzing...',
+    aiAnalysis: 'AI Analysis',
+    retake: 'Retake',
+    breed: 'Breed',
+    aiHealthReport: 'AI Health Report',
+    captureAndAnalyze: 'Capture & Analyze',
+    
     sqm: 'm²',
   },
   hi: {
@@ -141,6 +150,15 @@ const translations = {
     marketOverview: 'बाजार अवलोकन',
     comingSoon: 'जल्द आ रहा है',
     marketDesc: 'रीयल-टाइम बाजार डेटा और अंतर्दृष्टि यहां दिखाई देगी।',
+    
+    // AI Analysis
+    analyzeWithAI: 'AI से जांच करें',
+    analyzing: 'जांच हो रही है...',
+    aiAnalysis: 'AI विश्लेषण',
+    retake: 'दोबारा लें',
+    breed: 'नस्ल',
+    aiHealthReport: 'AI स्वास्थ्य रिपोर्ट',
+    captureAndAnalyze: 'फोटो लें और जांचें',
     
     sqm: 'वर्ग मी',
   },

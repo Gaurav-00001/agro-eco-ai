@@ -57,6 +57,7 @@ export type Database = {
           last_scan_date: string | null
           location: string | null
           notes: string | null
+          photo_url: string | null
           status: string
           tree_id: string
           updated_at: string
@@ -68,6 +69,7 @@ export type Database = {
           last_scan_date?: string | null
           location?: string | null
           notes?: string | null
+          photo_url?: string | null
           status?: string
           tree_id: string
           updated_at?: string
@@ -79,6 +81,7 @@ export type Database = {
           last_scan_date?: string | null
           location?: string | null
           notes?: string | null
+          photo_url?: string | null
           status?: string
           tree_id?: string
           updated_at?: string

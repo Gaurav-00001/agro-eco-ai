@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Camera, Trash2, Bug } from 'lucide-react';
+import { Plus, Camera, Trash2, Bug, Sparkles, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Animal {
@@ -20,13 +20,17 @@ interface Animal {
 }
 
 export default function LivestockTracking() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { user } = useAuth();
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ tag_id: '', species: '', health_score: '', notes: '' });
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [aiResult, setAiResult] = useState<string | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [viewAnalysis, setViewAnalysis] = useState<{ animal: Animal; analysis: string } | null>(null);
+  const [analyzingAnimalId, setAnalyzingAnimalId] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -43,9 +47,7 @@ export default function LivestockTracking() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
+      if (videoRef.current) videoRef.current.srcObject = stream;
     } catch {
       toast.error('Unable to access camera');
       setCameraOpen(false);
@@ -69,6 +71,45 @@ export default function LivestockTracking() {
     setCameraOpen(false);
   };
 
+  const analyzeImage = async (imageBase64: string) => {
+    setAnalyzing(true);
+    setAiResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke('analyze-image', {
+        body: { imageBase64, type: 'animal', language },
+      });
+      if (error) throw error;
+      setAiResult(data.analysis);
+    } catch (err: any) {
+      toast.error(err.message || 'AI analysis failed');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const analyzeExistingAnimal = async (animal: Animal) => {
+    if (!animal.photo_url) return;
+    setAnalyzingAnimalId(animal.id);
+    try {
+      const response = await fetch(animal.photo_url);
+      const blob = await response.blob();
+      const reader = new FileReader();
+      const base64 = await new Promise<string>((resolve) => {
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+      const { data, error } = await supabase.functions.invoke('analyze-image', {
+        body: { imageBase64: base64, type: 'animal', language },
+      });
+      if (error) throw error;
+      setViewAnalysis({ animal, analysis: data.analysis });
+    } catch (err: any) {
+      toast.error(err.message || 'AI analysis failed');
+    } finally {
+      setAnalyzingAnimalId(null);
+    }
+  };
+
   const handleSave = async () => {
     if (!user || !form.tag_id) return;
 
@@ -86,7 +127,7 @@ export default function LivestockTracking() {
       tag_id: form.tag_id,
       species: form.species || null,
       health_score: form.health_score ? parseFloat(form.health_score) : null,
-      notes: form.notes || null,
+      notes: form.notes || (aiResult || null),
       photo_url: photoUrl,
       user_id: user.id,
     });
@@ -95,6 +136,7 @@ export default function LivestockTracking() {
     setOpen(false);
     setForm({ tag_id: '', species: '', health_score: '', notes: '' });
     setCapturedPhoto(null);
+    setAiResult(null);
     fetchAnimals();
   };
 
@@ -110,11 +152,11 @@ export default function LivestockTracking() {
         <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
           <Bug className="h-6 w-6 text-primary" /> {t('animalManagement')}
         </h1>
-        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { stopCamera(); setCapturedPhoto(null); setForm({ tag_id: '', species: '', health_score: '', notes: '' }); } }}>
+        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { stopCamera(); setCapturedPhoto(null); setAiResult(null); setForm({ tag_id: '', species: '', health_score: '', notes: '' }); } }}>
           <DialogTrigger asChild>
             <Button><Plus className="mr-2 h-4 w-4" />{t('addAnimal')}</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t('addAnimal')}</DialogTitle>
             </DialogHeader>
@@ -154,14 +196,27 @@ export default function LivestockTracking() {
                 ) : capturedPhoto ? (
                   <div className="space-y-2">
                     <img src={capturedPhoto} alt="Captured" className="w-full rounded-lg border border-border" />
-                    <Button variant="outline" onClick={() => { setCapturedPhoto(null); startCamera(); }}>Retake</Button>
+                    <div className="flex gap-2">
+                      <Button variant="outline" onClick={() => { setCapturedPhoto(null); setAiResult(null); startCamera(); }}>{t('retake')}</Button>
+                      <Button onClick={() => analyzeImage(capturedPhoto)} disabled={analyzing} className="flex-1">
+                        {analyzing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('analyzing')}</> : <><Sparkles className="mr-2 h-4 w-4" />{t('analyzeWithAI')}</>}
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <Button variant="outline" onClick={startCamera} className="w-full">
-                    <Camera className="mr-2 h-4 w-4" /> {t('capturePhoto')}
+                    <Camera className="mr-2 h-4 w-4" /> {t('captureAndAnalyze')}
                   </Button>
                 )}
               </div>
+
+              {/* AI Result */}
+              {aiResult && (
+                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-1">
+                  <p className="text-sm font-semibold text-primary flex items-center gap-1"><Sparkles className="h-4 w-4" /> {t('aiAnalysis')}</p>
+                  <p className="text-sm text-foreground whitespace-pre-wrap">{aiResult}</p>
+                </div>
+              )}
 
               <div className="flex gap-2 justify-end">
                 <Button variant="outline" onClick={() => setOpen(false)}>{t('cancel')}</Button>
@@ -199,11 +254,18 @@ export default function LivestockTracking() {
                 <TableCell className="font-medium">{animal.tag_id}</TableCell>
                 <TableCell>{animal.species || '—'}</TableCell>
                 <TableCell>{animal.health_score != null ? animal.health_score : '—'}</TableCell>
-                <TableCell className="text-muted-foreground">{animal.notes || '—'}</TableCell>
+                <TableCell className="text-muted-foreground max-w-[200px] truncate">{animal.notes || '—'}</TableCell>
                 <TableCell>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(animal.id)}>
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                  <div className="flex gap-1">
+                    {animal.photo_url && (
+                      <Button variant="ghost" size="icon" onClick={() => analyzeExistingAnimal(animal)} disabled={analyzingAnimalId === animal.id}>
+                        {analyzingAnimalId === animal.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-primary" />}
+                      </Button>
+                    )}
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(animal.id)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -217,6 +279,23 @@ export default function LivestockTracking() {
           </TableBody>
         </Table>
       </div>
+
+      {/* Analysis Dialog */}
+      <Dialog open={!!viewAnalysis} onOpenChange={() => setViewAnalysis(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('aiAnalysis')} — {viewAnalysis?.animal.tag_id}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {viewAnalysis?.animal.photo_url && (
+              <img src={viewAnalysis.animal.photo_url} alt={viewAnalysis.animal.tag_id} className="w-full h-48 rounded-lg object-cover" />
+            )}
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+              <p className="text-sm text-foreground whitespace-pre-wrap">{viewAnalysis?.analysis}</p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
