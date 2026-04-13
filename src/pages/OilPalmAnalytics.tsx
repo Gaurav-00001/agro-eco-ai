@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Palmtree, Trash2, Camera, Sparkles, Loader2 } from 'lucide-react';
+import { Plus, Palmtree, Trash2, Camera, Sparkles, Loader2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface PalmTree {
@@ -42,6 +42,7 @@ export default function OilPalmAnalytics() {
   const [analyzingTreeId, setAnalyzingTreeId] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchTrees = async () => {
     if (!user) return;
@@ -78,6 +79,21 @@ export default function OilPalmAnalytics() {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setCameraOpen(false);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setCapturedPhoto(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const analyzeImage = async (imageBase64: string) => {
@@ -196,9 +212,16 @@ export default function OilPalmAnalytics() {
                 <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
               </div>
 
-              {/* Camera Section */}
+              {/* Photo Section */}
               <div className="space-y-2">
                 <Label>{t('photo')}</Label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileUpload}
+                />
                 {cameraOpen ? (
                   <div className="space-y-2">
                     <video ref={videoRef} autoPlay playsInline className="w-full rounded-lg border border-border" />
@@ -211,16 +234,21 @@ export default function OilPalmAnalytics() {
                   <div className="space-y-2">
                     <img src={capturedPhoto} alt="Captured" className="w-full rounded-lg border border-border" />
                     <div className="flex gap-2">
-                      <Button variant="outline" onClick={() => { setCapturedPhoto(null); setAiResult(null); startCamera(); }}>{t('retake')}</Button>
+                      <Button variant="outline" onClick={() => { setCapturedPhoto(null); setAiResult(null); }}>{t('retake')}</Button>
                       <Button onClick={() => analyzeImage(capturedPhoto)} disabled={analyzing} className="flex-1">
                         {analyzing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('analyzing')}</> : <><Sparkles className="mr-2 h-4 w-4" />{t('analyzeWithAI')}</>}
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <Button variant="outline" onClick={startCamera} className="w-full">
-                    <Camera className="mr-2 h-4 w-4" /> {t('captureAndAnalyze')}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={startCamera} className="flex-1">
+                      <Camera className="mr-2 h-4 w-4" /> {t('capturePhoto')}
+                    </Button>
+                    <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-1">
+                      <Upload className="mr-2 h-4 w-4" /> {t('uploadFromGallery')}
+                    </Button>
+                  </div>
                 )}
               </div>
 

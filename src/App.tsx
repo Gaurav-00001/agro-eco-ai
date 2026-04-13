@@ -10,10 +10,10 @@ import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
 import WheatManagement from "./pages/WheatManagement";
-import LivestockTracking from "./pages/LivestockTracking";
 import OilPalmAnalytics from "./pages/OilPalmAnalytics";
 import MarketInsights from "./pages/MarketInsights";
 import CropAdvisory from "./pages/CropAdvisory";
+import ProfitPlanner from "./pages/ProfitPlanner";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,9 +46,9 @@ const App = () => (
               <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/wheat" element={<WheatManagement />} />
-                <Route path="/livestock" element={<LivestockTracking />} />
                 <Route path="/oil-palm" element={<OilPalmAnalytics />} />
                 <Route path="/market" element={<MarketInsights />} />
+                <Route path="/profit-planner" element={<ProfitPlanner />} />
                 <Route path="/advisory" element={<CropAdvisory />} />
               </Route>
               <Route path="*" element={<NotFound />} />
