@@ -14,6 +14,8 @@ serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
     const lang = language === "hi" ? "Hindi" : "English";
+    const today = new Date();
+    const currentDate = today.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -26,7 +28,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an agricultural market data provider. Return ONLY valid JSON with no markdown formatting. Provide current approximate market prices for agricultural commodities relevant to Indian farmers. Include wheat, rice, palm oil, mustard oil, cotton, sugarcane, maize, soybean, cattle (per head), buffalo (per head), goat (per head), and poultry (per kg).
+            content: `You are an agricultural market data provider. Today's date is ${currentDate}. Return ONLY valid JSON with no markdown formatting. Provide current approximate market prices for agricultural commodities relevant to Indian farmers. Include wheat, rice, palm oil, mustard oil, cotton, sugarcane, maize, soybean, pulses (dal varieties like chana, moong, masoor).
 
 Return JSON in this exact format:
 {
@@ -47,7 +49,7 @@ Return JSON in this exact format:
           },
           {
             role: "user",
-            content: "Provide today's approximate agricultural commodity market prices for India."
+            content: `Provide today's (${currentDate}) approximate agricultural commodity market prices for India.`
           }
         ],
         tools: [

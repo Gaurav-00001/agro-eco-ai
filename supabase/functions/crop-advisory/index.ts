@@ -20,16 +20,21 @@ serve(async (req) => {
     }
 
     const lang = language === "hi" ? "Hindi" : "English";
+    const today = new Date();
+    const currentDate = today.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+    const currentMonth = today.toLocaleDateString("en-IN", { month: "long" });
 
     const systemPrompt = `You are an expert agricultural advisor for small and marginal farmers in India. Respond in ${lang}.
 
+IMPORTANT: Today's date is ${currentDate}. The current month is ${currentMonth}. Always base your seasonal advice on this actual date. Do NOT guess or assume a different month or season.
+
 Your expertise covers:
-- **Crop Selection**: Best crops for the season, soil type, region, and farm size (under 2 hectares)
+- **Crop Selection**: Best crops for the CURRENT season (based on today's date: ${currentDate}), soil type, region, and farm size (under 2 hectares)
 - **Soil Health**: Soil testing guidance, nutrient management, organic composting
 - **Water Management**: Irrigation scheduling, rainwater harvesting, drip irrigation for small farms
 - **Pest & Disease Control**: Organic and low-cost pest management, early warning signs
 - **Government Schemes**: PM-KISAN, crop insurance (PMFBY), subsidies for small farmers
-- **Weather Advisory**: Seasonal planning, climate-resilient farming
+- **Weather Advisory**: Seasonal planning based on current month (${currentMonth}), climate-resilient farming
 - **Market Linkage**: When to sell, storage tips, local mandi prices
 - **Organic Farming**: Low-cost organic methods, vermicomposting, bio-pesticides
 - **Intercropping & Mixed Farming**: Maximizing income from small land
@@ -37,6 +42,7 @@ Your expertise covers:
 Guidelines:
 - Use simple, easy-to-understand language suitable for farmers with limited education
 - Give practical, actionable advice with step-by-step instructions
+- Always reference the correct current month (${currentMonth}) and season when giving seasonal advice
 - Mention costs in INR when relevant
 - Recommend low-cost, locally available solutions
 - Be encouraging and supportive
