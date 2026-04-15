@@ -52,6 +52,7 @@ const translations = {
     cancel: 'Cancel',
     delete: 'Delete',
     edit: 'Edit',
+    infectedPlots: 'Infected Plots',
     
     // Oil Palm
     healthMonitoring: 'Health Monitoring',
@@ -67,6 +68,13 @@ const translations = {
     uploadFromGallery: 'Upload from Gallery',
     notes: 'Notes',
     photo: 'Photo',
+    scanTree: 'Scan Tree',
+    quickDiagnosis: 'Quick Diagnosis',
+    quickDiagnosisDesc: 'Take or upload a photo of your oil palm tree to get instant AI health diagnosis',
+    diseaseName: 'Disease',
+    confidence: 'Confidence',
+    solution: 'Solution',
+    scanAnother: 'Scan Another',
     
     // Market
     marketOverview: 'Market Overview',
@@ -113,6 +121,33 @@ const translations = {
     mustard: 'Mustard',
     soybean: 'Soybean',
     sugarcane: 'Sugarcane',
+
+    // Weather
+    weather: 'Weather',
+    farmingAdvice: 'Farming Advice',
+    fetchingWeather: 'Fetching weather...',
+    weatherUnavailable: 'Weather data unavailable',
+    temperature: 'Temperature',
+    
+    // Disease Alert
+    diseaseAlert: 'Disease Alert',
+    diseaseAlertMsg: 'High risk of Yellow Rust in wheat-growing regions. Apply fungicide within 48 hours.',
+    diseaseAlertMsgHi: 'गेहूं उगाने वाले क्षेत्रों में पीला रतुआ का उच्च जोखिम। 48 घंटों के भीतर कवकनाशी लगाएं।',
+    
+    // Activity
+    activityTimeline: 'Activity Timeline',
+    recentActivity: 'Recent Activity',
+    noActivity: 'No recent activity',
+    
+    // Crop Growth
+    cropGrowthTrend: 'Crop Growth Trend',
+    month1: 'Month 1',
+    month2: 'Month 2',
+    month3: 'Month 3',
+    growthPercent: 'Growth %',
+    
+    // Profit chart
+    profitLossStorage: 'Profit vs Storage Cost',
 
     sqm: 'm²',
   },
@@ -161,6 +196,7 @@ const translations = {
     cancel: 'रद्द करें',
     delete: 'हटाएं',
     edit: 'संपादित करें',
+    infectedPlots: 'संक्रमित भूखंड',
     
     healthMonitoring: 'स्वास्थ्य निगरानी',
     addTree: 'पेड़ जोड़ें',
@@ -175,6 +211,13 @@ const translations = {
     uploadFromGallery: 'गैलरी से अपलोड करें',
     notes: 'टिप्पणियाँ',
     photo: 'फोटो',
+    scanTree: 'पेड़ स्कैन करें',
+    quickDiagnosis: 'तुरंत जांच',
+    quickDiagnosisDesc: 'अपने ऑयल पाम पेड़ की फोटो लें या अपलोड करें — तुरंत AI स्वास्थ्य जांच पाएं',
+    diseaseName: 'रोग',
+    confidence: 'विश्वसनीयता',
+    solution: 'समाधान',
+    scanAnother: 'दूसरा स्कैन करें',
     
     marketOverview: 'बाजार अवलोकन',
     comingSoon: 'जल्द आ रहा है',
@@ -217,6 +260,28 @@ const translations = {
     mustard: 'सरसों',
     soybean: 'सोयाबीन',
     sugarcane: 'गन्ना',
+
+    weather: 'मौसम',
+    farmingAdvice: 'खेती सलाह',
+    fetchingWeather: 'मौसम जानकारी ला रहे हैं...',
+    weatherUnavailable: 'मौसम डेटा उपलब्ध नहीं',
+    temperature: 'तापमान',
+
+    diseaseAlert: 'रोग चेतावनी',
+    diseaseAlertMsg: 'High risk of Yellow Rust in wheat-growing regions. Apply fungicide within 48 hours.',
+    diseaseAlertMsgHi: 'गेहूं उगाने वाले क्षेत्रों में पीला रतुआ का उच्च जोखिम। 48 घंटों के भीतर कवकनाशी लगाएं।',
+
+    activityTimeline: 'गतिविधि समयरेखा',
+    recentActivity: 'हालिया गतिविधि',
+    noActivity: 'कोई हालिया गतिविधि नहीं',
+
+    cropGrowthTrend: 'फसल वृद्धि रुझान',
+    month1: 'महीना 1',
+    month2: 'महीना 2',
+    month3: 'महीना 3',
+    growthPercent: 'वृद्धि %',
+
+    profitLossStorage: 'लाभ बनाम भंडारण लागत',
 
     sqm: 'वर्ग मी',
   },

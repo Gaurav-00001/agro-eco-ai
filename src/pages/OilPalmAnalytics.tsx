@@ -2,15 +2,18 @@ import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
+import { useActivity } from '@/lib/activity-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Palmtree, Trash2, Camera, Sparkles, Loader2, Upload } from 'lucide-react';
+import { Palmtree, Camera, Sparkles, Loader2, Upload, ShieldCheck, AlertTriangle, FlaskConical } from 'lucide-react';
 import { toast } from 'sonner';
+
+interface DiagnosisResult {
+  disease: string;
+  confidence: number;
+  solution: string;
+}
 
 interface PalmTree {
   id: string;
@@ -31,15 +34,12 @@ const statusColors: Record<string, string> = {
 export default function OilPalmAnalytics() {
   const { t, language } = useI18n();
   const { user } = useAuth();
+  const { addActivity } = useActivity();
   const [trees, setTrees] = useState<PalmTree[]>([]);
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ tree_id: '', status: 'Pending Scan', location: '', notes: '' });
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
-  const [aiResult, setAiResult] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const [viewAnalysis, setViewAnalysis] = useState<{ tree: PalmTree; analysis: string } | null>(null);
-  const [analyzingTreeId, setAnalyzingTreeId] = useState<string | null>(null);
+  const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -73,6 +73,7 @@ export default function OilPalmAnalytics() {
     const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
     setCapturedPhoto(dataUrl);
     stopCamera();
+    analyzeImage(dataUrl);
   };
 
   const stopCamera = () => {
@@ -90,7 +91,9 @@ export default function OilPalmAnalytics() {
     }
     const reader = new FileReader();
     reader.onloadend = () => {
-      setCapturedPhoto(reader.result as string);
+      const dataUrl = reader.result as string;
+      setCapturedPhoto(dataUrl);
+      analyzeImage(dataUrl);
     };
     reader.readAsDataURL(file);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -98,13 +101,42 @@ export default function OilPalmAnalytics() {
 
   const analyzeImage = async (imageBase64: string) => {
     setAnalyzing(true);
-    setAiResult(null);
+    setDiagnosis(null);
     try {
       const { data, error } = await supabase.functions.invoke('analyze-image', {
         body: { imageBase64, type: 'tree', language },
       });
       if (error) throw error;
-      setAiResult(data.analysis);
+      const text: string = data.analysis || '';
+      const parsed = parseAIDiagnosis(text);
+      setDiagnosis(parsed);
+
+      // Save tree record
+      if (user) {
+        const status = parsed.confidence > 50 && parsed.disease.toLowerCase() !== 'healthy' && parsed.disease !== 'None' ? 'Infected' : 'Healthy';
+        let photoUrl: string | null = null;
+        const blob = await fetch(imageBase64).then(r => r.blob());
+        const fileName = `${user.id}/${Date.now()}.jpg`;
+        const { error: uploadErr } = await supabase.storage.from('palm-tree-photos').upload(fileName, blob, { contentType: 'image/jpeg' });
+        if (!uploadErr) {
+          const { data: urlData } = supabase.storage.from('palm-tree-photos').getPublicUrl(fileName);
+          photoUrl = urlData.publicUrl;
+        }
+        await supabase.from('oil_palm_trees').insert({
+          tree_id: `SCAN-${Date.now().toString(36).toUpperCase()}`,
+          status,
+          notes: text,
+          photo_url: photoUrl,
+          user_id: user.id,
+          last_scan_date: new Date().toISOString(),
+        } as any);
+        addActivity(
+          `Oil Palm scanned as ${status}`,
+          `ऑयल पाम ${status === 'Healthy' ? 'स्वस्थ' : 'संक्रमित'} स्कैन किया`,
+          status === 'Healthy' ? '✅' : '🔴'
+        );
+        fetchTrees();
+      }
     } catch (err: any) {
       toast.error(err.message || 'AI analysis failed');
     } finally {
@@ -112,182 +144,127 @@ export default function OilPalmAnalytics() {
     }
   };
 
-  const analyzeExistingTree = async (tree: PalmTree) => {
-    if (!tree.photo_url) return;
-    setAnalyzingTreeId(tree.id);
-    try {
-      const response = await fetch(tree.photo_url);
-      const blob = await response.blob();
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve) => {
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(blob);
-      });
-      const { data, error } = await supabase.functions.invoke('analyze-image', {
-        body: { imageBase64: base64, type: 'tree', language },
-      });
-      if (error) throw error;
-      setViewAnalysis({ tree, analysis: data.analysis });
-    } catch (err: any) {
-      toast.error(err.message || 'AI analysis failed');
-    } finally {
-      setAnalyzingTreeId(null);
+  function parseAIDiagnosis(text: string): DiagnosisResult {
+    const lines = text.split('\n');
+    let disease = 'Unknown';
+    let confidence = 75;
+    let solution = text;
+    for (const line of lines) {
+      const lower = line.toLowerCase();
+      if (lower.includes('disease') || lower.includes('diagnosis') || lower.includes('रोग')) {
+        disease = line.split(/[:：]/)[1]?.trim() || disease;
+      }
+      if (lower.includes('confidence') || lower.includes('विश्वसनीयता') || lower.includes('%')) {
+        const match = line.match(/(\d+)/);
+        if (match) confidence = parseInt(match[1]);
+      }
+      if (lower.includes('solution') || lower.includes('treatment') || lower.includes('समाधान') || lower.includes('pesticide') || lower.includes('fungicide')) {
+        solution = line.split(/[:：]/)[1]?.trim() || solution;
+      }
     }
-  };
+    return { disease, confidence, solution };
+  }
 
-  const handleSave = async () => {
-    if (!user || !form.tree_id) return;
-
-    let photoUrl: string | null = null;
-    if (capturedPhoto) {
-      const blob = await fetch(capturedPhoto).then((r) => r.blob());
-      const fileName = `${user.id}/${Date.now()}.jpg`;
-      const { error: uploadErr } = await supabase.storage.from('palm-tree-photos').upload(fileName, blob, { contentType: 'image/jpeg' });
-      if (uploadErr) { toast.error(uploadErr.message); return; }
-      const { data: urlData } = supabase.storage.from('palm-tree-photos').getPublicUrl(fileName);
-      photoUrl = urlData.publicUrl;
-    }
-
-    const { error } = await supabase.from('oil_palm_trees').insert({
-      tree_id: form.tree_id,
-      status: form.status,
-      location: form.location || null,
-      notes: form.notes || (aiResult || null),
-      photo_url: photoUrl,
-      user_id: user.id,
-    } as any);
-    if (error) { toast.error(error.message); return; }
-    toast.success('Tree added');
-    setOpen(false);
-    setForm({ tree_id: '', status: 'Pending Scan', location: '', notes: '' });
+  const resetScan = () => {
     setCapturedPhoto(null);
-    setAiResult(null);
-    fetchTrees();
-  };
-
-  const handleDelete = async (id: string) => {
-    await supabase.from('oil_palm_trees').delete().eq('id', id);
-    toast.success('Tree removed');
-    fetchTrees();
+    setDiagnosis(null);
+    setAnalyzing(false);
   };
 
   const counts = {
-    healthy: trees.filter((t) => t.status === 'Healthy').length,
-    infected: trees.filter((t) => t.status === 'Infected').length,
-    pending: trees.filter((t) => t.status === 'Pending Scan').length,
+    healthy: trees.filter(t => t.status === 'Healthy').length,
+    infected: trees.filter(t => t.status === 'Infected').length,
+    pending: trees.filter(t => t.status === 'Pending Scan').length,
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-          <Palmtree className="h-6 w-6 text-primary" /> {t('healthMonitoring')}
-        </h1>
-        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { stopCamera(); setCapturedPhoto(null); setAiResult(null); setForm({ tree_id: '', status: 'Pending Scan', location: '', notes: '' }); } }}>
-          <DialogTrigger asChild>
-            <Button><Plus className="mr-2 h-4 w-4" />{t('addTree')}</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{t('addTree')}</DialogTitle>
-            </DialogHeader>
+    <div className="space-y-6 animate-in fade-in duration-500">
+      <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2">
+        <Palmtree className="h-6 w-6 text-primary" /> {t('healthMonitoring')}
+      </h1>
+
+      {/* Quick Diagnosis Section */}
+      <Card className="border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg md:text-xl font-semibold flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" /> {t('quickDiagnosis')}
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">{t('quickDiagnosisDesc')}</p>
+        </CardHeader>
+        <CardContent>
+          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
+
+          {analyzing ? (
+            <div className="flex flex-col items-center py-12 gap-4">
+              <Loader2 className="h-12 w-12 text-primary animate-spin" />
+              <p className="text-lg font-medium text-foreground">{t('analyzing')}</p>
+            </div>
+          ) : diagnosis && capturedPhoto ? (
             <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>{t('treeId')}</Label>
-                <Input value={form.tree_id} onChange={(e) => setForm({ ...form, tree_id: e.target.value })} />
+              <img src={capturedPhoto} alt="Scanned" className="w-full max-h-48 rounded-lg object-cover border border-border" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Card className="border-destructive/20 bg-gradient-to-br from-destructive/10 to-destructive/5">
+                  <CardContent className="pt-4 text-center">
+                    <AlertTriangle className="h-6 w-6 text-destructive mx-auto mb-1" />
+                    <p className="text-xs text-muted-foreground">{t('diseaseName')}</p>
+                    <p className="text-base font-bold text-foreground">{diagnosis.disease}</p>
+                  </CardContent>
+                </Card>
+                <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/10 to-blue-500/5">
+                  <CardContent className="pt-4 text-center">
+                    <ShieldCheck className="h-6 w-6 text-blue-500 mx-auto mb-1" />
+                    <p className="text-xs text-muted-foreground">{t('confidence')}</p>
+                    <p className="text-base font-bold text-foreground">{diagnosis.confidence}%</p>
+                  </CardContent>
+                </Card>
+                <Card className="border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5">
+                  <CardContent className="pt-4 text-center">
+                    <FlaskConical className="h-6 w-6 text-primary mx-auto mb-1" />
+                    <p className="text-xs text-muted-foreground">{t('solution')}</p>
+                    <p className="text-sm font-medium text-foreground">{diagnosis.solution}</p>
+                  </CardContent>
+                </Card>
               </div>
-              <div className="space-y-2">
-                <Label>{t('status')}</Label>
-                <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Healthy">{t('healthy')}</SelectItem>
-                    <SelectItem value="Infected">{t('infected')}</SelectItem>
-                    <SelectItem value="Pending Scan">{t('pendingScan')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>{t('location')}</Label>
-                <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
-              </div>
-
-              {/* Photo Section */}
-              <div className="space-y-2">
-                <Label>{t('photo')}</Label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleFileUpload}
-                />
-                {cameraOpen ? (
-                  <div className="space-y-2">
-                    <video ref={videoRef} autoPlay playsInline className="w-full rounded-lg border border-border" />
-                    <div className="flex gap-2">
-                      <Button onClick={captureImage} className="flex-1"><Camera className="mr-2 h-4 w-4" />{t('capturePhoto')}</Button>
-                      <Button variant="outline" onClick={stopCamera}>{t('cancel')}</Button>
-                    </div>
-                  </div>
-                ) : capturedPhoto ? (
-                  <div className="space-y-2">
-                    <img src={capturedPhoto} alt="Captured" className="w-full rounded-lg border border-border" />
-                    <div className="flex gap-2">
-                      <Button variant="outline" onClick={() => { setCapturedPhoto(null); setAiResult(null); }}>{t('retake')}</Button>
-                      <Button onClick={() => analyzeImage(capturedPhoto)} disabled={analyzing} className="flex-1">
-                        {analyzing ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('analyzing')}</> : <><Sparkles className="mr-2 h-4 w-4" />{t('analyzeWithAI')}</>}
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={startCamera} className="flex-1">
-                      <Camera className="mr-2 h-4 w-4" /> {t('capturePhoto')}
-                    </Button>
-                    <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-1">
-                      <Upload className="mr-2 h-4 w-4" /> {t('uploadFromGallery')}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* AI Result */}
-              {aiResult && (
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-1">
-                  <p className="text-sm font-semibold text-primary flex items-center gap-1"><Sparkles className="h-4 w-4" /> {t('aiAnalysis')}</p>
-                  <p className="text-sm text-foreground whitespace-pre-wrap">{aiResult}</p>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Label>{t('notes')}</Label>
-                <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-              </div>
-              <div className="flex gap-2 justify-end">
-                <Button variant="outline" onClick={() => setOpen(false)}>{t('cancel')}</Button>
-                <Button onClick={handleSave}>{t('save')}</Button>
+              <Button onClick={resetScan} className="w-full">{t('scanAnother')}</Button>
+            </div>
+          ) : cameraOpen ? (
+            <div className="space-y-2">
+              <video ref={videoRef} autoPlay playsInline className="w-full rounded-lg border border-border" />
+              <div className="flex gap-2">
+                <Button onClick={captureImage} className="flex-1">
+                  <Camera className="mr-2 h-4 w-4" />{t('capturePhoto')}
+                </Button>
+                <Button variant="outline" onClick={stopCamera}>{t('cancel')}</Button>
               </div>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button onClick={startCamera} size="lg" className="flex-1 text-base py-6 hover:scale-[1.02] transition-transform">
+                <Camera className="mr-2 h-5 w-5" /> {t('capturePhoto')}
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => fileInputRef.current?.click()} className="flex-1 text-base py-6 hover:scale-[1.02] transition-transform">
+                <Upload className="mr-2 h-5 w-5" /> {t('uploadFromGallery')}
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-4">
-        <Card className="border-primary/20">
+        <Card className="border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5 hover:scale-[1.02] transition-all">
           <CardContent className="pt-6 text-center">
             <p className="text-3xl font-bold text-primary">{counts.healthy}</p>
             <p className="text-sm text-muted-foreground">{t('healthy')}</p>
           </CardContent>
         </Card>
-        <Card className="border-destructive/20">
+        <Card className="border-destructive/20 bg-gradient-to-br from-destructive/10 to-destructive/5 hover:scale-[1.02] transition-all">
           <CardContent className="pt-6 text-center">
             <p className="text-3xl font-bold text-destructive">{counts.infected}</p>
             <p className="text-sm text-muted-foreground">{t('infected')}</p>
           </CardContent>
         </Card>
-        <Card className="border-border">
+        <Card className="border-border bg-gradient-to-br from-amber-500/10 to-amber-500/5 hover:scale-[1.02] transition-all">
           <CardContent className="pt-6 text-center">
             <p className="text-3xl font-bold text-muted-foreground">{counts.pending}</p>
             <p className="text-sm text-muted-foreground">{t('pendingScan')}</p>
@@ -295,66 +272,25 @@ export default function OilPalmAnalytics() {
         </Card>
       </div>
 
-      {/* Tree List */}
+      {/* Past Scans */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {trees.map((tree) => (
-          <Card key={tree.id} className="border-border hover:shadow-md transition-shadow">
-            <CardHeader className="flex flex-row items-start justify-between pb-2">
-              <CardTitle className="text-lg font-semibold text-foreground">{tree.tree_id}</CardTitle>
-              <Button variant="ghost" size="icon" onClick={() => handleDelete(tree.id)}>
-                <Trash2 className="h-4 w-4 text-destructive" />
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-2">
+          <Card key={tree.id} className="border-border hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
+            <CardContent className="pt-4 space-y-2">
               {tree.photo_url && (
                 <img src={tree.photo_url} alt={tree.tree_id} className="w-full h-32 rounded-lg object-cover border border-border" />
               )}
-              <Badge className={statusColors[tree.status] || ''} variant="outline">
-                {tree.status === 'Healthy' ? t('healthy') : tree.status === 'Infected' ? t('infected') : t('pendingScan')}
-              </Badge>
-              {tree.location && <p className="text-sm text-muted-foreground">{t('location')}: {tree.location}</p>}
-              {tree.notes && <p className="text-sm text-muted-foreground">{tree.notes}</p>}
-              {tree.photo_url && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full"
-                  onClick={() => analyzeExistingTree(tree)}
-                  disabled={analyzingTreeId === tree.id}
-                >
-                  {analyzingTreeId === tree.id ? (
-                    <><Loader2 className="mr-2 h-3 w-3 animate-spin" />{t('analyzing')}</>
-                  ) : (
-                    <><Sparkles className="mr-2 h-3 w-3" />{t('analyzeWithAI')}</>
-                  )}
-                </Button>
-              )}
+              <div className="flex items-center justify-between">
+                <Badge className={statusColors[tree.status] || ''} variant="outline">
+                  {tree.status === 'Healthy' ? t('healthy') : tree.status === 'Infected' ? t('infected') : t('pendingScan')}
+                </Badge>
+                <span className="text-xs text-muted-foreground">{tree.tree_id}</span>
+              </div>
+              {tree.notes && <p className="text-xs text-muted-foreground line-clamp-2">{tree.notes}</p>}
             </CardContent>
           </Card>
         ))}
-        {trees.length === 0 && (
-          <div className="col-span-full text-center py-12 text-muted-foreground">
-            No trees yet. Click "{t('addTree')}" to add one.
-          </div>
-        )}
       </div>
-
-      {/* Analysis Dialog */}
-      <Dialog open={!!viewAnalysis} onOpenChange={() => setViewAnalysis(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Sparkles className="h-5 w-5 text-primary" /> {t('aiAnalysis')} — {viewAnalysis?.tree.tree_id}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            {viewAnalysis?.tree.photo_url && (
-              <img src={viewAnalysis.tree.photo_url} alt={viewAnalysis.tree.tree_id} className="w-full h-48 rounded-lg object-cover" />
-            )}
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-              <p className="text-sm text-foreground whitespace-pre-wrap">{viewAnalysis?.analysis}</p>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
