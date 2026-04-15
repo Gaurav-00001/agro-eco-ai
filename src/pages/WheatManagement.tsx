@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
+import { useActivity } from '@/lib/activity-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Pencil, Trash2, Wheat } from 'lucide-react';
+import { Plus, Pencil, Trash2, Wheat, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Plot {
@@ -21,6 +23,7 @@ interface Plot {
 export default function WheatManagement() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const { addActivity } = useActivity();
   const [plots, setPlots] = useState<Plot[]>([]);
   const [open, setOpen] = useState(false);
   const [editingPlot, setEditingPlot] = useState<Plot | null>(null);
@@ -45,9 +48,11 @@ export default function WheatManagement() {
     if (editingPlot) {
       const { error } = await supabase.from('plots').update(payload).eq('id', editingPlot.id);
       if (error) { toast.error(error.message); return; }
+      addActivity(`Wheat Plot "${form.name}" updated`, `गेहूं भूखंड "${form.name}" अपडेट किया`, '✏️');
     } else {
       const { error } = await supabase.from('plots').insert(payload);
       if (error) { toast.error(error.message); return; }
+      addActivity(`Wheat Plot "${form.name}" added`, `गेहूं भूखंड "${form.name}" जोड़ा गया`, '🌾');
     }
     toast.success(editingPlot ? 'Plot updated' : 'Plot added');
     setOpen(false);
@@ -57,7 +62,9 @@ export default function WheatManagement() {
   };
 
   const handleDelete = async (id: string) => {
+    const plot = plots.find(p => p.id === id);
     await supabase.from('plots').delete().eq('id', id);
+    if (plot) addActivity(`Wheat Plot "${plot.name}" deleted`, `गेहूं भूखंड "${plot.name}" हटाया`, '🗑️');
     toast.success('Plot deleted');
     fetchPlots();
   };
@@ -68,17 +75,20 @@ export default function WheatManagement() {
     setOpen(true);
   };
 
+  // Simulated infected count (random based on plot count for demo)
+  const infectedCount = Math.min(plots.length, Math.max(0, Math.floor(plots.length * 0.3)));
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2">
             <Wheat className="h-6 w-6 text-primary" /> {t('wheatPlots')}
           </h1>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditingPlot(null); setForm({ name: '', length_m: '', breadth_m: '' }); } }}>
           <DialogTrigger asChild>
-            <Button><Plus className="mr-2 h-4 w-4" />{t('addPlot')}</Button>
+            <Button className="hover:scale-[1.02] transition-transform"><Plus className="mr-2 h-4 w-4" />{t('addPlot')}</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -111,9 +121,24 @@ export default function WheatManagement() {
         </Dialog>
       </div>
 
+      {/* Primary Metric: Infected Plots */}
+      {plots.length > 0 && (
+        <Card className="border-destructive/30 bg-gradient-to-r from-destructive/10 to-destructive/5">
+          <CardContent className="pt-5 pb-4 flex items-center gap-3">
+            <div className="p-2 rounded-full bg-destructive/20">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">{t('infectedPlots')}</p>
+              <p className="text-2xl font-bold text-destructive">{infectedCount} / {plots.length}</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {plots.map((plot) => (
-          <Card key={plot.id} className="border-border hover:shadow-md transition-shadow">
+          <Card key={plot.id} className="border-border bg-gradient-to-br from-primary/5 to-transparent hover:shadow-lg hover:scale-[1.01] transition-all duration-300">
             <CardHeader className="flex flex-row items-start justify-between pb-2">
               <CardTitle className="text-lg font-semibold text-foreground">{plot.name}</CardTitle>
               <div className="flex gap-1">
