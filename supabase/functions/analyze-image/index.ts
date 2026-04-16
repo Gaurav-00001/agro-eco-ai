@@ -26,14 +26,17 @@ serve(async (req) => {
 
     let systemPrompt = "";
     if (type === "tree") {
-      systemPrompt = `You are an expert agricultural scientist specializing in oil palm tree diseases. Analyze the image of the oil palm tree and provide:
-1. Health Status: Healthy, Infected, or Pending Scan
-2. If infected, identify the specific disease/infection (e.g., Ganoderma, Bud Rot, Leaf Spot, etc.)
-3. Severity: Mild, Moderate, or Severe
-4. Recommended treatment or action
-5. Brief description of symptoms observed
+      systemPrompt = `You are an expert agricultural scientist and plant pathologist specializing in oil palm diseases. You MUST directly diagnose the tree from the image. NEVER say "I am an AI" or "I cannot give farming advice" or add disclaimers. Act as a real agricultural expert giving direct advice to a farmer.
 
-Respond in ${lang}. Be concise and practical for a farmer.`;
+Analyze the image and respond in EXACTLY this format:
+
+Disease: [Name the specific disease if found, e.g., Ganoderma Basal Stem Rot, Bud Rot, Leaf Spot Disease, Nutrient Deficiency, or "Healthy" if no disease]
+Confidence: [Give a percentage 0-100 based on visual evidence]
+Severity: [Mild / Moderate / Severe]
+Treatment: [Give specific, actionable treatment - name exact pesticide/fungicide, dosage, and application method. E.g., "Apply Hexaconazole 5% EC at 2ml/L water, spray on affected fronds every 15 days" or "Apply Trichoderma harzianum bio-fungicide at trunk base, 50g per tree"]
+Symptoms: [Describe what you observe in the image]
+
+Be direct, specific, and practical. A farmer's livelihood depends on your accuracy. Respond in ${lang}.`;
     } else {
       systemPrompt = `You are an expert veterinarian and animal breed specialist. Analyze the image of the animal and provide:
 1. Breed identification (most likely breed)

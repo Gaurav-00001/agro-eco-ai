@@ -176,20 +176,8 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Disease Alert */}
-      <Card className="border-destructive/40 bg-gradient-to-r from-destructive/10 to-destructive/5 animate-in fade-in duration-700">
-        <CardContent className="pt-5 pb-4 flex items-start gap-3">
-          <div className="p-2 rounded-full bg-destructive/20 animate-pulse">
-            <AlertTriangle className="h-5 w-5 text-destructive" />
-          </div>
-          <div>
-            <p className="font-semibold text-destructive text-base md:text-lg">{t('diseaseAlert')}</p>
-            <p className="text-sm md:text-base text-foreground mt-1">
-              {language === 'hi' ? t('diseaseAlertMsgHi') : t('diseaseAlertMsg')}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Disease Alert with tick option */}
+      <DiseaseAlertCard language={language} t={t} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Weather */}
