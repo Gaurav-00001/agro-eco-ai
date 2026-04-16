@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Pencil, Trash2, Wheat, AlertTriangle } from 'lucide-react';
+import { Plus, Pencil, Trash2, Wheat } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Plot {
@@ -75,8 +75,6 @@ export default function WheatManagement() {
     setOpen(true);
   };
 
-  // Simulated infected count (random based on plot count for demo)
-  const infectedCount = Math.min(plots.length, Math.max(0, Math.floor(plots.length * 0.3)));
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">

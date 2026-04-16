@@ -4,8 +4,39 @@ import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { useActivity } from '@/lib/activity-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wheat, Palmtree, Ruler, MapPin, Loader2, CloudSun, AlertTriangle, TrendingUp, BarChart3, Clock } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Wheat, Palmtree, Ruler, MapPin, Loader2, CloudSun, AlertTriangle, TrendingUp, BarChart3, Clock, CheckCircle2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, Cell } from 'recharts';
+
+function DiseaseAlertCard({ language, t }: { language: string; t: (k: string) => string }) {
+  const [applied, setApplied] = useState(false);
+  return (
+    <Card className={`border-destructive/40 bg-gradient-to-r from-destructive/10 to-destructive/5 animate-in fade-in duration-700 ${applied ? 'opacity-70' : ''}`}>
+      <CardContent className="pt-5 pb-4 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className={`p-2 rounded-full bg-destructive/20 ${!applied ? 'animate-pulse' : ''}`}>
+            {applied ? <CheckCircle2 className="h-5 w-5 text-primary" /> : <AlertTriangle className="h-5 w-5 text-destructive" />}
+          </div>
+          <div className="flex-1">
+            <p className="font-semibold text-destructive text-base md:text-lg">{t('diseaseAlert')}</p>
+            <p className="text-sm md:text-base text-foreground mt-1">
+              {language === 'hi' ? t('diseaseAlertMsgHi') : t('diseaseAlertMsg')}
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {language === 'hi' ? 'राज्य सलाह • म.प्र. कृषि विभाग' : 'State Advisory • MP Agriculture Dept.'}
+            </p>
+          </div>
+        </div>
+        <label className="flex items-center gap-2 cursor-pointer select-none">
+          <Checkbox checked={applied} onCheckedChange={(v) => setApplied(!!v)} />
+          <span className="text-sm font-medium text-foreground">
+            {language === 'hi' ? 'मैंने यह सलाह लागू कर दी है' : 'I have applied the advisory'}
+          </span>
+        </label>
+      </CardContent>
+    </Card>
+  );
+}
 
 const SIMULATED_LAND_RATES: Record<string, { perAcre: number; perBigha: number; region: string }> = {
   'default': { perAcre: 1200000, perBigha: 480000, region: 'Central India' },
