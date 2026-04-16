@@ -1,6 +1,7 @@
 import { LayoutDashboard, Wheat, Palmtree, TrendingUp, Sprout, Calculator, LogOut, Clock } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth-context';
 import {
@@ -25,6 +26,14 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   const location = useLocation();
   const isMobile = useIsMobile();
+
+  // Auto-close mobile sidebar on route change (reliable fix for nav click)
+  useEffect(() => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   const handleNavClick = () => {
     if (isMobile) {
