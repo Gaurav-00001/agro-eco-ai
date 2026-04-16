@@ -6,13 +6,14 @@ import { useActivity } from '@/lib/activity-context';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Palmtree, Camera, Sparkles, Loader2, Upload, ShieldCheck, AlertTriangle, FlaskConical } from 'lucide-react';
+import { Palmtree, Camera, Sparkles, Loader2, Upload, ShieldCheck, AlertTriangle, FlaskConical, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface DiagnosisResult {
   disease: string;
   confidence: number;
   solution: string;
+  fullText: string;
 }
 
 interface PalmTree {
@@ -152,17 +153,19 @@ export default function OilPalmAnalytics() {
     for (const line of lines) {
       const lower = line.toLowerCase();
       if (lower.includes('disease') || lower.includes('diagnosis') || lower.includes('रोग')) {
-        disease = line.split(/[:：]/)[1]?.trim() || disease;
+        const val = line.split(/[:：]/)[1]?.trim();
+        if (val && val.length > 1) disease = val;
       }
       if (lower.includes('confidence') || lower.includes('विश्वसनीयता') || lower.includes('%')) {
         const match = line.match(/(\d+)/);
         if (match) confidence = parseInt(match[1]);
       }
-      if (lower.includes('solution') || lower.includes('treatment') || lower.includes('समाधान') || lower.includes('pesticide') || lower.includes('fungicide')) {
-        solution = line.split(/[:：]/)[1]?.trim() || solution;
+      if (lower.includes('treatment') || lower.includes('solution') || lower.includes('समाधान') || lower.includes('pesticide') || lower.includes('fungicide') || lower.includes('उपचार')) {
+        const val = line.split(/[:：]/).slice(1).join(':').trim();
+        if (val && val.length > 1) solution = val;
       }
     }
-    return { disease, confidence, solution };
+    return { disease, confidence, solution, fullText: text };
   }
 
   const resetScan = () => {
@@ -201,7 +204,7 @@ export default function OilPalmAnalytics() {
             </div>
           ) : diagnosis && capturedPhoto ? (
             <div className="space-y-4">
-              <img src={capturedPhoto} alt="Scanned" className="w-full max-h-48 rounded-lg object-cover border border-border" />
+              <img src={capturedPhoto} alt="Scanned" className="w-full max-h-48 rounded-xl object-cover border border-border shadow-sm" />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Card className="border-destructive/20 bg-gradient-to-br from-destructive/10 to-destructive/5">
                   <CardContent className="pt-4 text-center">
@@ -221,10 +224,17 @@ export default function OilPalmAnalytics() {
                   <CardContent className="pt-4 text-center">
                     <FlaskConical className="h-6 w-6 text-primary mx-auto mb-1" />
                     <p className="text-xs text-muted-foreground">{t('solution')}</p>
-                    <p className="text-sm font-medium text-foreground">{diagnosis.solution}</p>
+                    <p className="text-sm font-medium text-foreground leading-relaxed">{diagnosis.solution}</p>
                   </CardContent>
                 </Card>
               </div>
+              {/* Full AI analysis */}
+              <Card className="border-border bg-muted/30">
+                <CardContent className="pt-4">
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">{language === 'hi' ? 'पूर्ण विश्लेषण' : 'Full Analysis'}</p>
+                  <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">{diagnosis.fullText}</p>
+                </CardContent>
+              </Card>
               <Button onClick={resetScan} className="w-full">{t('scanAnother')}</Button>
             </div>
           ) : cameraOpen ? (
