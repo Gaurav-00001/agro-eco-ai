@@ -163,10 +163,10 @@ export default function CropAdvisory() {
                     <Button
                       key={i}
                       variant="outline"
-                      className="text-left h-auto py-2 px-3 text-sm justify-start"
+                      className="text-left h-auto min-h-[44px] py-2 px-3 text-sm justify-start whitespace-normal break-words leading-snug"
                       onClick={() => sendMessage(q)}
                     >
-                      {q}
+                      <span className="block w-full text-left">{q}</span>
                     </Button>
                   ))}
                 </div>
