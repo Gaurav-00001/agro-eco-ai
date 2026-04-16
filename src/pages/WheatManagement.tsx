@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Pencil, Trash2, Wheat, AlertTriangle } from 'lucide-react';
+import { Plus, Pencil, Trash2, Wheat } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Plot {
@@ -75,8 +75,6 @@ export default function WheatManagement() {
     setOpen(true);
   };
 
-  // Simulated infected count (random based on plot count for demo)
-  const infectedCount = Math.min(plots.length, Math.max(0, Math.floor(plots.length * 0.3)));
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -121,16 +119,16 @@ export default function WheatManagement() {
         </Dialog>
       </div>
 
-      {/* Primary Metric: Infected Plots */}
+      {/* Total Plots Summary */}
       {plots.length > 0 && (
-        <Card className="border-destructive/30 bg-gradient-to-r from-destructive/10 to-destructive/5">
+        <Card className="border-primary/30 bg-gradient-to-r from-primary/10 to-primary/5">
           <CardContent className="pt-5 pb-4 flex items-center gap-3">
-            <div className="p-2 rounded-full bg-destructive/20">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
+            <div className="p-2 rounded-full bg-primary/20">
+              <Wheat className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">{t('infectedPlots')}</p>
-              <p className="text-2xl font-bold text-destructive">{infectedCount} / {plots.length}</p>
+              <p className="text-sm text-muted-foreground">{t('totalPlots')}</p>
+              <p className="text-2xl font-bold text-primary">{plots.length}</p>
             </div>
           </CardContent>
         </Card>
