@@ -174,6 +174,13 @@ export default function OilPalmAnalytics() {
     setAnalyzing(false);
   };
 
+  const handleDeleteScan = async (id: string) => {
+    await supabase.from('oil_palm_trees').delete().eq('id', id);
+    addActivity('Oil Palm scan deleted', 'ऑयल पाम स्कैन हटाया', '🗑️');
+    toast.success(language === 'hi' ? 'स्कैन हटाया गया' : 'Scan deleted');
+    fetchTrees();
+  };
+
   const counts = {
     healthy: trees.filter(t => t.status === 'Healthy').length,
     infected: trees.filter(t => t.status === 'Infected').length,
