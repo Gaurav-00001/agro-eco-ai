@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 
 interface Commodity {
   name: string;
-  category: 'grain' | 'oilseed' | 'livestock' | 'other';
+  category: 'grain' | 'oilseed' | 'other';
   price: number;
   unit: string;
   change: number;
@@ -26,14 +26,12 @@ interface MarketData {
 const categoryIcons: Record<string, React.ReactNode> = {
   grain: <Wheat className="h-5 w-5" />,
   oilseed: <Droplets className="h-5 w-5" />,
-  livestock: <Bug className="h-5 w-5" />,
   other: <BarChart3 className="h-5 w-5" />,
 };
 
 const categoryColors: Record<string, string> = {
   grain: 'border-primary/30 bg-primary/5',
   oilseed: 'border-yellow-500/30 bg-yellow-500/5',
-  livestock: 'border-blue-500/30 bg-blue-500/5',
   other: 'border-purple-500/30 bg-purple-500/5',
 };
 
@@ -73,10 +71,10 @@ export default function MarketInsights() {
     return 'text-muted-foreground';
   };
 
-  const categories = ['all', 'grain', 'oilseed', 'livestock', 'other'];
+  const categories = ['all', 'grain', 'oilseed', 'other'];
   const categoryLabels: Record<string, string> = language === 'hi'
-    ? { all: 'सभी', grain: 'अनाज', oilseed: 'तिलहन', livestock: 'पशुधन', other: 'अन्य' }
-    : { all: 'All', grain: 'Grains', oilseed: 'Oilseeds', livestock: 'Livestock', other: 'Other' };
+    ? { all: 'सभी', grain: 'अनाज', oilseed: 'तिलहन', other: 'अन्य' }
+    : { all: 'All', grain: 'Grains', oilseed: 'Oilseeds', other: 'Other' };
 
   const filtered = data?.commodities.filter(c => filter === 'all' || c.category === filter) || [];
 

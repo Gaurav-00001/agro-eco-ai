@@ -35,9 +35,9 @@ Return JSON in this exact format:
   "commodities": [
     {
       "name": "commodity name in ${lang}",
-      "category": "grain" | "oilseed" | "livestock" | "other",
+      "category": "grain" | "oilseed" | "other",
       "price": number (in INR),
-      "unit": "per quintal" or "per head" or "per kg" in ${lang},
+      "unit": "per quintal" or "per kg" in ${lang},
       "change": number (percentage change, can be negative),
       "trend": "up" | "down" | "stable",
       "mandi": "market name in ${lang}"
@@ -67,7 +67,7 @@ Return JSON in this exact format:
                       type: "object",
                       properties: {
                         name: { type: "string" },
-                        category: { type: "string", enum: ["grain", "oilseed", "livestock", "other"] },
+                        category: { type: "string", enum: ["grain", "oilseed", "other"] },
                         price: { type: "number" },
                         unit: { type: "string" },
                         change: { type: "number" },
