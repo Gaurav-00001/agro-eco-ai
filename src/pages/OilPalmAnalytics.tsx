@@ -301,7 +301,12 @@ export default function OilPalmAnalytics() {
                 <Badge className={statusColors[tree.status] || ''} variant="outline">
                   {tree.status === 'Healthy' ? t('healthy') : tree.status === 'Infected' ? t('infected') : t('pendingScan')}
                 </Badge>
-                <span className="text-xs text-muted-foreground">{tree.tree_id}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">{tree.tree_id}</span>
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteScan(tree.id)}>
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  </Button>
+                </div>
               </div>
               {tree.notes && <p className="text-xs text-muted-foreground line-clamp-2">{tree.notes}</p>}
             </CardContent>
