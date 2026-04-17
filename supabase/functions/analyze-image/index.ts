@@ -80,7 +80,7 @@ Respond in ${lang}. Be concise and practical for a farmer.`;
           {
             role: "user",
             content: [
-              { type: "text", text: type === "tree" ? "Analyze this oil palm tree image." : "Analyze this animal image." },
+              { type: "text", text: type === "tree" ? "Analyze this oil palm tree image." : type === "wheat" ? "Analyze this wheat leaf/plant image for pathogens." : "Analyze this animal image." },
               { type: "image_url", image_url: { url: imageBase64 } },
             ],
           },
