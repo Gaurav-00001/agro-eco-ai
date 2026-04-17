@@ -23,7 +23,7 @@ interface Plot {
 }
 
 export default function WheatManagement() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { user } = useAuth();
   const { addActivity } = useActivity();
   const [plots, setPlots] = useState<Plot[]>([]);
@@ -172,6 +172,12 @@ export default function WheatManagement() {
           </div>
         )}
       </div>
+        </TabsContent>
+
+        <TabsContent value="detector" className="mt-4">
+          <WheatPathogenDetector />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
