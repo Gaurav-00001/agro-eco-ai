@@ -9,8 +9,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Pencil, Trash2, Wheat } from 'lucide-react';
+import { Plus, Pencil, Trash2, Wheat, Scan } from 'lucide-react';
 import { toast } from 'sonner';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import WheatPathogenDetector from './WheatPathogenDetector';
 
 interface Plot {
   id: string;
@@ -21,7 +23,7 @@ interface Plot {
 }
 
 export default function WheatManagement() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { user } = useAuth();
   const { addActivity } = useActivity();
   const [plots, setPlots] = useState<Plot[]>([]);
@@ -78,12 +80,19 @@ export default function WheatManagement() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
+      <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2">
+        <Wheat className="h-6 w-6 text-primary" /> {t('wheatManagement')}
+      </h1>
+
+      <Tabs defaultValue="plots" className="w-full">
+        <TabsList className="grid grid-cols-2 w-full max-w-md">
+          <TabsTrigger value="plots"><Wheat className="h-4 w-4 mr-2" />{t('wheatPlots')}</TabsTrigger>
+          <TabsTrigger value="detector"><Scan className="h-4 w-4 mr-2" />{language === 'hi' ? 'पैथोजन डिटेक्टर' : 'Pathogen Detector'}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="plots" className="space-y-6 mt-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center gap-2">
-            <Wheat className="h-6 w-6 text-primary" /> {t('wheatPlots')}
-          </h1>
-        </div>
+        <div />
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditingPlot(null); setForm({ name: '', length_m: '', breadth_m: '' }); } }}>
           <DialogTrigger asChild>
             <Button className="hover:scale-[1.02] transition-transform"><Plus className="mr-2 h-4 w-4" />{t('addPlot')}</Button>
@@ -163,6 +172,12 @@ export default function WheatManagement() {
           </div>
         )}
       </div>
+        </TabsContent>
+
+        <TabsContent value="detector" className="mt-4">
+          <WheatPathogenDetector />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

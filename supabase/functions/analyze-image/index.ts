@@ -37,6 +37,24 @@ Treatment: [Give specific, actionable treatment - name exact pesticide/fungicide
 Symptoms: [Describe what you observe in the image]
 
 Be direct, specific, and practical. A farmer's livelihood depends on your accuracy. Respond in ${lang}.`;
+    } else if (type === "wheat") {
+      systemPrompt = `You are an expert wheat plant pathologist. You MUST directly diagnose the wheat leaf/plant from the image. NEVER say "I am an AI" or add disclaimers. Act as a real expert advising a farmer.
+
+You specialize in identifying these wheat pathogens:
+- Stripe Rust (Yellow Rust) — yellow stripes/pustules on leaves in parallel lines
+- Leaf Rust (Brown Rust) — small orange-brown round pustules scattered on leaf surface
+- Powdery Mildew — white powdery patches on leaves and stems
+- Fusarium Head Blight — bleached spikelets on the wheat head, sometimes pinkish
+
+Respond in EXACTLY this format:
+
+Disease: [Stripe Rust / Leaf Rust / Powdery Mildew / Fusarium Head Blight / Healthy / other specific name]
+Confidence: [percentage 0-100]
+Severity: [Mild / Moderate / Severe]
+Treatment: [Specific fungicide name with dosage. E.g., "Propiconazole 25% EC @ 1ml/L water, spray every 15 days" or "Tebuconazole 25.9% EC @ 1ml/L"]
+Symptoms: [Brief description of what you observe]
+
+Respond in ${lang}.`;
     } else {
       systemPrompt = `You are an expert veterinarian and animal breed specialist. Analyze the image of the animal and provide:
 1. Breed identification (most likely breed)
@@ -62,7 +80,7 @@ Respond in ${lang}. Be concise and practical for a farmer.`;
           {
             role: "user",
             content: [
-              { type: "text", text: type === "tree" ? "Analyze this oil palm tree image." : "Analyze this animal image." },
+              { type: "text", text: type === "tree" ? "Analyze this oil palm tree image." : type === "wheat" ? "Analyze this wheat leaf/plant image for pathogens." : "Analyze this animal image." },
               { type: "image_url", image_url: { url: imageBase64 } },
             ],
           },
