@@ -7,9 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Loader2, Sprout } from 'lucide-react';
 import { toast } from 'sonner';
+import { useI18n } from '@/lib/i18n';
+import { getAuthErrorMessage } from '@/lib/auth-error';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
+  const { t, language } = useI18n();
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isRecovery, setIsRecovery] = useState(false);
@@ -34,9 +37,9 @@ export default function ResetPassword() {
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(getAuthErrorMessage(error.message, language));
     } else {
-      toast.success('Password updated successfully!');
+      toast.success(t('passwordUpdated'));
       navigate('/');
     }
   };
@@ -46,7 +49,10 @@ export default function ResetPassword() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center text-muted-foreground">
-            Invalid or expired reset link. Please request a new one.
+            <p>{t('invalidResetLink')}</p>
+            <Button className="mt-4" variant="outline" onClick={() => navigate('/auth')}>
+              {t('backToLogin')}
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -60,17 +66,18 @@ export default function ResetPassword() {
           <div className="mx-auto w-14 h-14 rounded-xl bg-primary flex items-center justify-center mb-2">
             <Sprout className="h-8 w-8 text-primary-foreground" />
           </div>
-          <CardTitle>Set New Password</CardTitle>
+          <CardTitle>{t('setNewPassword')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleReset} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="password">New Password</Label>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+              <Label htmlFor="password">{t('newPassword')}</Label>
+              <Input id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+              <p className="text-sm text-muted-foreground">{t('passwordGuidance')}</p>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Update Password
+              {t('updatePassword')}
             </Button>
           </form>
         </CardContent>

@@ -1,0 +1,1 @@
+Store user-facing account profile fields in `public.profiles`, keyed to the auth user ID and protected by self-scoped RLS; create profiles from signup metadata with an auth trigger so account details persist.

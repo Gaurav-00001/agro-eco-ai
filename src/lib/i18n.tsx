@@ -19,6 +19,13 @@ const translations = {
     loginSubtitle: 'Sign in to your agro-ecosystem platform',
     signupSubtitle: 'Create your account to get started',
     resetSubtitle: 'Enter your email to receive a reset link',
+    passwordGuidance: 'Choose a longer, unique password that is not commonly used or shared with another account.',
+    weakPasswordError: 'This password is too common or easy to guess. Try a longer, unique password that you do not use elsewhere.',
+    invalidResetLink: 'This password reset link is invalid or expired. Request a new link and try again.',
+    setNewPassword: 'Set New Password',
+    newPassword: 'New Password',
+    updatePassword: 'Update Password',
+    passwordUpdated: 'Password updated successfully.',
     
     // Nav
     dashboard: 'Dashboard',
@@ -166,6 +173,13 @@ const translations = {
     loginSubtitle: 'अपने कृषि-पारिस्थितिकी मंच में साइन इन करें',
     signupSubtitle: 'शुरू करने के लिए अपना खाता बनाएं',
     resetSubtitle: 'रीसेट लिंक प्राप्त करने के लिए अपना ईमेल दर्ज करें',
+    passwordGuidance: 'लंबा और अलग पासवर्ड चुनें, जिसका आमतौर पर उपयोग न होता हो और जो किसी दूसरे खाते में इस्तेमाल न हो।',
+    weakPasswordError: 'यह पासवर्ड बहुत आम है या आसानी से अनुमान लगाया जा सकता है। लंबा और अलग पासवर्ड आज़माएं, जिसका उपयोग आप कहीं और नहीं करते।',
+    invalidResetLink: 'पासवर्ड रीसेट लिंक गलत है या इसकी समय-सीमा समाप्त हो गई है। नया लिंक मांगकर फिर कोशिश करें।',
+    setNewPassword: 'नया पासवर्ड सेट करें',
+    newPassword: 'नया पासवर्ड',
+    updatePassword: 'पासवर्ड अपडेट करें',
+    passwordUpdated: 'पासवर्ड सफलतापूर्वक अपडेट हो गया।',
     
     dashboard: 'डैशबोर्ड',
     wheatManagement: 'गेहूं प्रबंधन',

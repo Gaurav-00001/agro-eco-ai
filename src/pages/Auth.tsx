@@ -8,11 +8,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Sprout, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { getAuthErrorMessage } from '@/lib/auth-error';
 
 type AuthMode = 'login' | 'signup' | 'forgot';
 
 export default function Auth() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const navigate = useNavigate();
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
@@ -26,7 +27,7 @@ export default function Auth() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(getAuthErrorMessage(error.message, language));
     } else {
       navigate('/');
     }
@@ -45,7 +46,7 @@ export default function Auth() {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(getAuthErrorMessage(error.message, language));
     } else {
       toast.success('Check your email to confirm your account!');
       setMode('login');
@@ -96,7 +97,8 @@ export default function Auth() {
             {mode !== 'forgot' && (
               <div className="space-y-2">
                 <Label htmlFor="password">{t('password')}</Label>
-                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+                <Input id="password" type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+                {mode === 'signup' && <p className="text-sm text-muted-foreground">{t('passwordGuidance')}</p>}
               </div>
             )}
 
