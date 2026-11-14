@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { getAuthErrorMessage } from '@/lib/auth-error';
 
 describe('getAuthErrorMessage', () => {
-  it('explains the weak-password rejection in English', () => {
+  it('gives simple minimum-length guidance for password rejections in English', () => {
     expect(getAuthErrorMessage('Password is known to be weak and easy to guess, please choose a different one.', 'en'))
-      .toBe('This password is too common or easy to guess. Try a longer, unique password that you do not use elsewhere.');
+      .toBe('Please choose a password with at least 6 characters. It can be easy to remember.');
   });
 
-  it('explains the weak-password rejection in Hindi', () => {
+  it('gives simple minimum-length guidance for password rejections in Hindi', () => {
     expect(getAuthErrorMessage('Password is known to be weak and easy to guess, please choose a different one.', 'hi'))
-      .toBe('यह पासवर्ड बहुत आम है या आसानी से अनुमान लगाया जा सकता है। लंबा और अलग पासवर्ड आज़माएं, जिसका उपयोग आप कहीं और नहीं करते।');
+      .toBe('कृपया कम से कम 6 अक्षरों या अंकों का पासवर्ड चुनें। ऐसा पासवर्ड रख सकते हैं जिसे याद रखना आसान हो।');
   });
 
   it('gives reset-link recovery guidance for an expired link', () => {

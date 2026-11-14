@@ -7,8 +7,8 @@ export function getAuthErrorMessage(message: string, language: Language): string
 
   if (weakPassword) {
     return language === 'hi'
-      ? 'यह पासवर्ड बहुत आम है या आसानी से अनुमान लगाया जा सकता है। लंबा और अलग पासवर्ड आज़माएं, जिसका उपयोग आप कहीं और नहीं करते।'
-      : 'This password is too common or easy to guess. Try a longer, unique password that you do not use elsewhere.';
+      ? 'कृपया कम से कम 6 अक्षरों या अंकों का पासवर्ड चुनें। ऐसा पासवर्ड रख सकते हैं जिसे याद रखना आसान हो।'
+      : 'Please choose a password with at least 6 characters. It can be easy to remember.';
   }
 
   const resetLinkError = normalized.includes('expired') ||
