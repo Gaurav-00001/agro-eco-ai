@@ -41,7 +41,7 @@ export default function Auth() {
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: `${window.location.origin}/auth/confirmed?confirmed=1`,
       },
     });
     setLoading(false);

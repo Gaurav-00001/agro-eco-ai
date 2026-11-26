@@ -35,12 +35,18 @@ export default function ResetPassword() {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
-    setLoading(false);
     if (error) {
+      setLoading(false);
       toast.error(getAuthErrorMessage(error.message, language));
     } else {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+      setLoading(false);
+      if (signOutError) {
+        toast.error(getAuthErrorMessage(signOutError.message, language));
+        return;
+      }
       toast.success(t('passwordUpdated'));
-      navigate('/');
+      navigate('/auth', { replace: true });
     }
   };
 
